@@ -954,6 +954,7 @@
         return;
       }
       const script = document.createElement('script');
+      if (window.__PORTAL_NO_MATHJAX__ !== false) { resolve(null); return; }
       script.src = 'js/portal-mathjax.js';
       script.async = true;
       script.onload = finish;
@@ -1175,6 +1176,21 @@
   let currentData = null;
 
   // ---------- Theme & Language ----------
+  function markMissingEnglishBlocks(root) {
+    if (!root) return;
+    root.querySelectorAll('.bi-block, .med-list > li, .med-olist > li, .callout, .warning-box, .olumpaye-box, .exam-tip-box').forEach(el => {
+      if (el.closest('.lang-fa') || el.closest('.lang-en')) {
+        el.classList.remove('en-fallback-fa');
+        return;
+      }
+      if (el.querySelector('.lang-fa') && !el.querySelector('.lang-en')) {
+        el.classList.add('en-fallback-fa');
+      } else {
+        el.classList.remove('en-fallback-fa');
+      }
+    });
+  }
+
   function applyLang(mode) {
     state.langMode = mode;
     document.documentElement.setAttribute('data-lang-mode', mode);
@@ -1183,6 +1199,7 @@
     localStorage.setItem(STORAGE_PREFIX + 'lang', mode);
     $$('[data-lang-switch]').forEach(b => b.classList.toggle('active', b.dataset.langSwitch === mode));
     localizeAttributes(mode);
+    markMissingEnglishBlocks(document);
   }
 
   // Tooltips/placeholders written as "فارسی / English" cannot be split by CSS.

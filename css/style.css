@@ -3340,3 +3340,15 @@ html[dir="ltr"] .nav-chevron {
   .sim3d-features { grid-template-columns: 1fr; }
   .sim3d-cta-btn { width: 100%; }
 }
+
+/* Graceful fallback in EN mode when a body block lacks an English translation */
+html[data-lang-mode="en"] .en-fallback-fa > .lang-fa,
+html[data-lang-mode="en"] .en-fallback-fa .lang-fa {
+  display: block !important;
+  direction: rtl;
+  text-align: right;
+  font-family: var(--font-fa);
+}
+html[data-lang-mode="en"] .en-fallback-fa {
+  position: relative;
+}
