@@ -3352,3 +3352,17 @@ html[data-lang-mode="en"] .en-fallback-fa .lang-fa {
 html[data-lang-mode="en"] .en-fallback-fa {
   position: relative;
 }
+
+/* Prevent LTR English parentheticals from ever tearing across two RTL lines */
+bdi[dir="ltr"] {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  max-width: 100%;
+}
+@media (max-width: 480px) {
+  bdi[dir="ltr"] {
+    white-space: normal;
+  }
+}
