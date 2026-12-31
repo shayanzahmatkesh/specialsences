@@ -4,7 +4,7 @@ A bilingual (Persian/English) study portal for the eye and the ear across anatom
 
 **Live site:** https://shayanzahmatkesh.github.io/specialsences/
 
-**Offline copy:** download the repository as a ZIP from GitHub (Code → Download ZIP), unzip it, and open `index.html` — or serve the folder locally (below). Flashcards, games, and the PDFs work without a connection; YouTube videos need one.
+**Offline copy:** [GitHub Releases](https://github.com/shayanzahmatkesh/specialsences/releases) — or download the repository as a ZIP from GitHub (Code → Download ZIP), unzip it, and open `index.html` — or serve the folder locally (below). Flashcards, games, and the PDFs work without a connection; YouTube videos need one.
 
 ## What's inside
 
