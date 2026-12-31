@@ -11,6 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/flashcards.css">
+  <link rel="stylesheet" href="css/font-scale.css">
+  <script src="js/font-scale.js"></script>
 <script>
     window.MathJax = {
       tex: {
@@ -115,6 +119,14 @@
           <span class="btn-label lang-fa">برف</span>
           <span class="btn-label lang-en">Snow</span>
         </button>
+        <div class="segmented-control font-scale-control" role="group" aria-label="اندازهٔ قلم / Font size">
+          <button type="button" class="seg-btn" data-font-scale="down" title="کوچک‌تر کردن قلم / Smaller font">A−</button>
+          <button type="button" class="seg-btn" data-font-scale="reset" title="اندازهٔ پیش‌فرض قلم / Default font size"><span data-font-scale-label>۱۰۰٪</span></button>
+          <button type="button" class="seg-btn" data-font-scale="up" title="بزرگ‌تر کردن قلم / Larger font">A+</button>
+        </div>
+        <a class="action-pill-btn" href="flashcards.html" title="فلش‌کارت‌های مرور فاصله‌دار / Spaced-repetition flashcards"><span>🃏</span><span class="btn-label lang-fa">فلش‌کارت</span><span class="btn-label lang-en">Flashcards</span></a>
+        <a class="action-pill-btn" href="videos.html" title="ویدیوهای آموزشی / Videos"><span>🎬</span><span class="btn-label lang-fa">ویدیوها</span><span class="btn-label lang-en">Videos</span></a>
+        <a class="action-pill-btn games-header-btn" href="games.html" title="اتاق بازی / Games room"><span>🎲</span><span class="btn-label lang-fa">اتاق بازی</span><span class="btn-label lang-en">Games</span></a>
         <button id="toggleStudyBarBtn" class="action-pill-btn module-only-ctrl" type="button" title="ابزارهای مطالعه / Study Tools">
           <span>🖍</span>
           <span class="btn-label lang-fa">مطالعه</span>
@@ -253,6 +265,21 @@
     </div>
 
     <!-- 8 THEMATIC MODULE CARDS (rendered by app.js) -->
+    <div class="portal-pdf-grid" id="unifiedExports">
+          <a href="exports/special_senses_handout_fa.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">جزوه بدون سؤالات</span><span class="lang-en">Handout Only</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF استودیو • فهرست کلیک‌پذیر</span><span class="lang-en">Studio PDF • Clickable TOC</span></span></a>
+          <a href="exports/special_senses_complete_guide_fa.pdf" download class="pdf-dl-btn is-primary"><span class="pdf-dl-title"><span class="lang-fa">جزوه کامل + بانک سؤالات</span><span class="lang-en">Complete Guide + Quiz</span></span><span class="pdf-dl-meta"><span class="lang-fa">۳۱۳ سؤال با پاسخنامهٔ تشریحی</span><span class="lang-en">313 questions with keys</span></span></a>
+          <a href="exports/special_senses_questions_fa.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">فقط بانک سؤالات + پاسخنامه</span><span class="lang-en">Questions &amp; Key</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF استودیو</span><span class="lang-en">Studio PDF</span></span></a>
+          <a href="flashcards.html" class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🃏 فلش‌کارت تعاملی</span><span class="lang-en">🃏 Flashcards</span></span><span class="pdf-dl-meta"><span class="lang-fa">۳۱۳ سؤال + خلاصه‌ها • SM-2</span><span class="lang-en">313 questions + summaries • SM-2</span></span></a>
+          <a href="games.html" class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🎲 اتاق بازی</span><span class="lang-en">🎲 Games Room</span></span><span class="pdf-dl-meta"><span class="lang-fa">شطرنج، تخته‌نرد، منچ و مار و پله</span><span class="lang-en">Chess, backgammon, ludo, snakes</span></span></a>
+          <a href="exports/special_senses-ch01.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">👁️ مبحث ۱: فصل اول: آناتومی چشم ۱؛ کره چشم، لایه‌ها و محتویات</span><span class="lang-en">👁️ Module 1: Chapter 1: Anatomy of the Eye I — Eyeball, Coats and Contents</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+<a href="exports/special_senses-ch02.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🧭 مبحث ۲: فصل دوم: آناتومی چشم ۲؛ حدقه، پلک، ملتحمه، دستگاه اشکی و عضلات خارج چشمی</span><span class="lang-en">🧭 Module 2: Chapter 2: Anatomy of the Eye II — Orbit, Eyelids, Conjunctiva, Lacrimal Apparatus and Extraocular Muscles</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+<a href="exports/special_senses-ch03.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🧠 مبحث ۳: فصل سوم: عروق و اعصاب چشم، گانگلیون سیلیاری و مسیر بینایی</span><span class="lang-en">🧠 Module 3: Chapter 3: Vessels and Nerves of the Eye, Ciliary Ganglion and Visual Pathway</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+<a href="exports/special_senses-ch04.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🔬 مبحث ۴: فصل چهارم: بافت‌شناسی چشم</span><span class="lang-en">🔬 Module 4: Chapter 4: Histology of the Eye</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+<a href="exports/special_senses-ch05.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">👂 مبحث ۵: فصل پنجم: آناتومی گوش ۱ — گوش خارجی و میانی</span><span class="lang-en">👂 Module 5: Chapter 5: Anatomy of the Ear 1 — External and Middle Ear</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+<a href="exports/special_senses-ch06.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🌀 مبحث ۶: فصل ششم: آناتومی گوش ۲ — گوش داخلی و مسیرهای شنوایی و تعادلی</span><span class="lang-en">🌀 Module 6: Chapter 6: Anatomy of the Ear 2 — Inner Ear and Auditory/Vestibular Pathways</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+<a href="exports/special_senses-ch07.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">👂 مبحث ۷: فصل هفتم: بافت‌شناسی گوش</span><span class="lang-en">👂 Module 7: Chapter 7: Histology of the Ear</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+<a href="exports/special_senses-ch08.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🧬 مبحث ۸: فصل هشتم: جنین‌شناسی چشم و گوش</span><span class="lang-en">🧬 Module 8: Chapter 8: Embryology of the Eye and Ear</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+        </div>
     <div id="portalModulesGrid" class="portal-active-grid"></div>
 
     <!-- 3D EXTRAOCULAR MUSCLES SIMULATOR SHOWCASE -->
@@ -546,5 +573,6 @@ window.PORTAL_MODULES = window.PORTAL_MODULES || {};</script>
   <script src="js/modules/catalog.js"></script>
   <script>window.GI_MODULES = window.GI_MODULES || [];</script>
   <script src="js/app.js"></script>
+  <script src="js/flashcards.js"></script>
 </body>
 </html>

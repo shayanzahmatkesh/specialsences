@@ -1,12 +1,11 @@
 {
-  "name": "پورتال جامع علوم تشریح حواس ویژه",
-  "instructor": "دکتر فلاح‌نژاد",
-  "department": "گروه علوم تشریح",
-  "university": "دانشگاه علوم پزشکی سمنان",
-  "author": "شایان زحمت‌کش",
-  "modules": 8,
-  "sections": 90,
-  "figures": 346,
-  "quiz": 313,
-  "mindmap": true
+ "name": "Special Senses",
+ "short_name": "Special Senses",
+ "lang": "fa",
+ "dir": "rtl",
+ "start_url": ".",
+ "display": "standalone",
+ "background_color": "#fdf2f8",
+ "theme_color": "#be185d",
+ "description": "Bilingual Special Senses study portal — Dr. Somaye Fallahnezhad, SEMUMS"
 }
