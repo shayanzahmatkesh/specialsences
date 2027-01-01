@@ -1007,7 +1007,7 @@
     });
   }
 
-  // MathJax is self-hosted (js/portal-mathjax.js) and loaded lazily the first
+  // MathJax is self-hosted (js/vendor/tex-mml-svg.js) and loaded lazily the first
   // time a module actually needs typesetting, so the homepage never waits for it.
   let mathJaxLoadPromise = null;
   let mathTypesetQueue = Promise.resolve();
@@ -1029,7 +1029,7 @@
       }
       const script = document.createElement('script');
       if (window.__PORTAL_NO_MATHJAX__ !== false) { resolve(null); return; }
-      script.src = 'js/portal-mathjax.js';
+      script.src = 'js/vendor/tex-mml-svg.js';
       script.async = true;
       script.onload = finish;
       script.onerror = () => reject(new Error('MathJax script failed to load'));
@@ -1560,6 +1560,8 @@
     if (pdfCard && mod) {
       const num = Number(mod.number || String(mod.id || '').replace(/\D/g, '')) || 1;
       pdfCard.setAttribute('href', 'exports/special_senses-ch' + String(num).padStart(2, '0') + '.pdf');
+      const hdrPdf = document.getElementById('chapterPdfLink');
+      if (hdrPdf) hdrPdf.setAttribute('href', 'exports/special_senses-ch' + String(num).padStart(2, '0') + '.pdf');
     }
     $('#moduleFooterText').innerHTML = `
       <span class="lang-fa">${mod.titleFa} • استاد: ${PORTAL_INSTRUCTOR_FA} • نویسندگان: ${PORTAL_AUTHORS_FA}</span>
