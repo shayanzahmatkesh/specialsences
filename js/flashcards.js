@@ -445,11 +445,11 @@
     modalEl.querySelector('.fc-subtitle').textContent = allCards.length
       ? (en
         ? `${nQ} MCQs (${nProf} faculty + ${nBs} basic-sciences) + ${nSum} exam-night summary cards (8 modules) • SM-2 progress saved locally`
-        : `${faNum(nQ)} سؤال (${faNum(nProf)} سؤالات اساتید + ${faNum(nBs)} سؤالات علوم پایه) + ${faNum(nSum)} کارت خلاصهٔ شب‌امتحانی (۸ مبحث) • ذخیرهٔ خودکار پیشرفت در مرورگر`)
+        : `${faNum(nQ)} سؤال (${faNum(nProf)} سؤالات اساتید + ${faNum(nBs)} سؤالات علوم پایه) + ${faNum(nSum)} کارت خلاصهٔ شب‌امتحانی (${faNum(Object.keys(window.PORTAL_MODULES||{}).length)} مبحث) • ذخیرهٔ خودکار پیشرفت در مرورگر`)
       : (en ? 'Loading…' : 'در حال بارگذاری…');
 
     const sel = modalEl.querySelector('#fcModSelect');
-    sel.innerHTML = `<option value="all">${en ? `All Modules (8) — ${allCards.length} cards` : `همهٔ مباحث (۸) — ${faNum(allCards.length)} کارت`}</option>` +
+    sel.innerHTML = `<option value="all">${en ? `All Modules (${Object.keys(window.PORTAL_MODULES||{}).length}) — ${allCards.length} cards` : `همهٔ مباحث (${faNum(Object.keys(window.PORTAL_MODULES||{}).length)}) — ${faNum(allCards.length)} کارت`}</option>` +
       getModMeta().map(m => {
         const n = countBy(c => c.modId === m.id);
         const label = en ? `Module ${m.num}: ${m.en} (${n})` : `مبحث ${faNum(m.num)}: ${m.fa} (${faNum(n)})`;

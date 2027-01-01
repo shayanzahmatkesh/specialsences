@@ -6,9 +6,7 @@
 <title>مایندمپ علوم تشریح حواس ویژه</title>
 <meta name="description" content="نقشه ذهنی تعاملی هشت مبحث علوم تشریح حواس ویژه: چشم، گوش، بافت‌شناسی و جنین‌شناسی">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E❄️%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="css/vazirmatn-local.css" rel="stylesheet">
 <style>
 :root{
   --bg:#fdf2f8;--bg2:#fff7fa;--card:#fff;--text:#3d1226;--muted:#9d6b82;--border:#fbcfe8;
@@ -74,6 +72,11 @@ button.primary{background:linear-gradient(135deg,#f472b6,#831843);color:#fff;bor
 </style>
 <link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/font-scale.css"><script src="js/font-scale.js"></script></head>
 <body>
+<div class="v3-subbar" style="position:sticky;top:0;z-index:50;display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.5rem .9rem;background:#fdf2f8;border-bottom:1px solid #fbcfe8;font-family:Vazirmatn,Tahoma,sans-serif">
+<a href="index.html" style="color:#db2777;font-weight:800;text-decoration:none;border:1px solid #fbcfe8;background:#fff;border-radius:999px;padding:.4rem 1rem">→ بازگشت به صفحهٔ اصلی</a>
+<button type="button" id="v3DarkBtn" style="font:inherit;font-weight:800;cursor:pointer;border:1px solid #fbcfe8;background:#fff;color:#db2777;border-radius:999px;padding:.4rem 1rem">☾ حالت تیره</button></div>
+<script>(function(){var k='v3_dark_specialsences';function ap(d){document.documentElement.dataset.theme=d?'dark':'light';var b=document.getElementById('v3DarkBtn');if(b)b.textContent=d?'☀ حالت روشن':'☾ حالت تیره';}var d=false;try{d=localStorage.getItem(k)==='1'}catch(e){}ap(d);document.getElementById('v3DarkBtn').addEventListener('click',function(){d=!d;try{localStorage.setItem(k,d?'1':'0')}catch(e){}ap(d);});})();</script>
+
 <canvas id="snow" aria-hidden="true"></canvas>
 <header>
   <div class="brand">

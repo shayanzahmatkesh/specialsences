@@ -17,7 +17,7 @@ A bilingual (Persian/English) study portal for the eye and the ear across anatom
 7. Chapter 7: Histology of the Ear
 8. Chapter 8: Embryology of the Eye and Ear
 
-Across the 8 modules: **90 sections, 346 captioned figures, and 313 questions** with descriptive answer keys, an exam-eve summary at the end of every module, 16 curated YouTube videos, spaced-repetition flashcards (SM-2) built from every question and summary, a small games room, and an interactive mindmap.
+Across the 8 modules: **90 sections, 331 captioned figures, and 313 questions** with descriptive answer keys, an exam-eve summary at the end of every module, 16 curated YouTube videos, spaced-repetition flashcards (SM-2) built from every question and summary, a small games room, and an interactive mindmap.
 
 ## Print editions
 

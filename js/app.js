@@ -376,7 +376,7 @@
     if (!window.GI_MODULES || !window.GI_MODULES.length) return;
     const sourceLabels = {
       prof: { fa: 'سؤالات استاد', en: 'Professor’s Questions' },
-      olumpaye: { fa: 'سؤالات علوم پایه', en: 'Basic Sciences Questions' }, authored: { fa: 'سؤالات علوم پایه', en: 'Basic Sciences Questions' }
+      olumpaye: { fa: 'سؤالات علوم پایه', en: 'Basic Sciences Questions' }, authored: { fa: 'سؤالات تألیفی', en: 'Authored Questions' }
     };
     const out = window.PORTAL_MODULES || {};
     window.GI_MODULES.forEach((m, mIdx) => {
@@ -386,12 +386,86 @@
       const sections = m.sections || [];
       const sectionById = {};
       sections.forEach(sec => { sectionById[sec.id] = sec; });
+      let _figCounter = 0; // v9: module-wide sequential figure numbering
       const chapters = sections.map((sec, sIdx) => {
         const allFigures = Array.isArray(sec.figures) ? sec.figures : [];
-        const sectionHtml = sec.html || '';
-        // Figures already placed inline in the prose must not be repeated in the
-        // gallery at the end of the section.
-        const galleryFigures = allFigures.filter(f => !(f && f.src && sectionHtml.includes(f.src)));
+        // Strip the old (شکل N)/(Figure N) refs baked into the prose (they sat
+        // in intro paragraphs / standalone); refs are re-inserted inline into
+        // the paragraph that actually precedes each figure at render time.
+        const sectionHtml = (sec.html || '').replace(/\s*\((?:شکل [۰-۹]+|Figure \d+)\)/g, '');
+        const galleryFigures = [];
+        const _blocks = sectionHtmlToBlocks(sectionHtml);
+        const _figBlocks = allFigures.filter(f => !(f && f.src && sectionHtml.includes(f.src)))
+          .map(f => ({ type: 'figure', fig: f, figNo: ++_figCounter, figIdx: allFigures.indexOf(f) }));
+        const _merged = [];
+        // v9 semantic placement: each figure goes AFTER the paragraph/block
+        // that actually discusses it (token overlap of figure title+caption
+        // with block text), never right after the section title/heading and
+        // never before its referencing paragraph. Monotonic in figure order.
+        const _stop = new Set('the and for with from that this are was were has have its into than then when which while also each other more most such only over under between within about these those شکل تصویر نمودار است هستند بود باشد دارد دارند شود می‌شود نمی‌شود این آن که از در به با برای یک دو هر نیز هم یا تا بر روی زیر بین پس پیش اگر اما ولی چون زیرا بنابراین همچنین علاوه'.split(' '));
+        const _norm = t => String(t||'').replace(/<[^>]+>/g,' ').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ').toLowerCase();
+        const _toks = t => new Set(_norm(t).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3 && !_stop.has(w)));
+        const _blockText = b => b.html || (b.rows ? b.rows.flat().join(' ') : '');
+        const _stripLang = (h, cls) => String(h||'').replace(new RegExp('<span class="' + cls + '">[\\s\\S]*?</span>', 'g'), ' ');
+        // substantive = >80 chars in ONE language (FA+EN together would let a
+        // short intro line right under the section title host figures)
+        const _substantive = b => ['paragraph','list','callout','markdown'].includes(b.type) &&
+          Math.max(_norm(_stripLang(_blockText(b),'lang-en')).trim().length,
+                   _norm(_stripLang(_blockText(b),'lang-fa')).trim().length) > 80;
+        const _atCount = {}; // figures already hosted after each block
+        const _blockToks = _blocks.map(b => _toks(_blockText(b)));
+        // Optimal monotonic assignment (DP): nondecreasing positions,
+        // occupancy penalty spreads figures instead of stacking them on the
+        // first strongly-matching paragraph and forcing the rest after it.
+        const _subsIdx = _blocks.map((b,bi)=>_substantive(b)?bi:-1).filter(x=>x>=0);
+        if (!_subsIdx.length) {
+          _figBlocks.forEach(fb => { fb._at = _blocks.length; });
+        } else {
+          const _score = _figBlocks.map((fb, i) => {
+            const tagT = _toks((fb.fig.tagFa||'')+' '+(fb.fig.tagEn||''));
+            const capT = _toks((fb.fig.captionFa||'')+' '+(fb.fig.captionEn||''));
+            return _subsIdx.map(bi => {
+              let sc = 0;
+              tagT.forEach(w => { if (_blockToks[bi].has(w)) sc += 3; });
+              capT.forEach(w => { if (_blockToks[bi].has(w)) sc += 1; });
+              sc = sc / (1 + _blockToks[bi].size / 150);
+              sc -= bi * 0.01;
+              // weak even-spread prior (fallback when overlap is uninformative)
+              sc -= 3 * Math.abs((bi + 1) / Math.max(1, _blocks.length) - (i + 1) / (_figBlocks.length + 1));
+              return sc;
+            });
+          });
+          const _F = _figBlocks.length, _P = _subsIdx.length;
+          // dp[i][j] = best total for figs i.. placed at position >= j, with
+          // occ = figures already at position j (capped in state via run length)
+          const _memo = new Map();
+          const _solve = (i, j, occ) => {
+            if (i >= _F) return { v: 0, choice: -1 };
+            if (j >= _P) return { v: -1e9, choice: -1 };
+            const key = i + ',' + j + ',' + Math.min(occ, 4);
+            if (_memo.has(key)) return _memo.get(key);
+            // place fig i at position j
+            const here = _score[i][j] - 8 * occ + _solve(i + 1, j, occ + 1).v;
+            // or skip position j (only if enough positions remain is not
+            // required: multiple figures may share a position)
+            const skip = _solve(i, j + 1, 0).v;
+            const res = here >= skip ? { v: here, choice: j } : { v: skip, choice: -2 };
+            _memo.set(key, res);
+            return res;
+          };
+          let _j = 0, _occ = 0;
+          for (let i = 0; i < _F; i++) {
+            let r = _solve(i, _j, _occ);
+            while (r.choice === -2) { _j++; _occ = 0; r = _solve(i, _j, _occ); }
+            _figBlocks[i]._at = _subsIdx[_j] + 1;
+            _occ++;
+          }
+        }
+        _blocks.forEach((b, bi) => {
+          _merged.push(b);
+          _figBlocks.filter(fb => fb._at === bi + 1).forEach(fb => _merged.push(fb));
+        });
+        _figBlocks.filter(fb => fb._at > _blocks.length || _blocks.length === 0).forEach(fb => _merged.push(fb));
         return {
         id: sec.id,
         indexLabel: String(sIdx + 1).padStart(2, '0'),
@@ -403,7 +477,7 @@
           titleFa: sec.titleFa,
           titleEn: sec.titleEn,
           hideHeader: true,
-          blocks: sectionHtmlToBlocks(sec.html),
+          blocks: _merged,
           figures: allFigures,
           galleryFigures
         }]
@@ -1328,6 +1402,10 @@
             <span class="lang-fa">🧠 مایندمپ</span>
             <span class="lang-en">🧠 Mindmap</span>
           </a>
+          <a href="exports/special_senses-ch${String(idx + 1).padStart(2, '0')}.pdf" download class="pmod-btn pdf-btn" title="چاپ / دانلود PDF همین مبحث">
+            <span class="lang-fa">🖨️ چاپ / PDF مبحث</span>
+            <span class="lang-en">🖨️ Print / Module PDF</span>
+          </a>
         </div>
       `;
       grid.appendChild(card);
@@ -1478,6 +1556,11 @@
     if (mmCard && mod && mod.id) {
       mmCard.setAttribute('href', 'mindmap.html?mod=' + encodeURIComponent(mod.id));
     }
+    const pdfCard = $('#qnavPdfCard');
+    if (pdfCard && mod) {
+      const num = Number(mod.number || String(mod.id || '').replace(/\D/g, '')) || 1;
+      pdfCard.setAttribute('href', 'exports/special_senses-ch' + String(num).padStart(2, '0') + '.pdf');
+    }
     $('#moduleFooterText').innerHTML = `
       <span class="lang-fa">${mod.titleFa} • استاد: ${PORTAL_INSTRUCTOR_FA} • نویسندگان: ${PORTAL_AUTHORS_FA}</span>
       <span class="lang-en">${mod.titleEn} • Instructor: ${PORTAL_INSTRUCTOR_EN} • Authors: ${PORTAL_AUTHORS_EN}</span>
@@ -1627,15 +1710,91 @@
       blocksWrap.appendChild(buildBlockElement(chIdx, spIdx, bIdx, blk));
     });
 
-    // Inline figures are the only copy shown, so give them the lightbox the
-    // end-of-section gallery used to provide.
+    // v9: inline (شکل N)/(Figure N) refs inside the preceding relevant
+    // paragraph (end of its last sentence, before the final period),
+    // clickable to the figure. No standalone ref line.
+    blocksWrap.querySelectorAll('.content-block[data-type="figure"] .topic-figure').forEach(figEl => {
+      const m = (figEl.id || '').match(/^fig-(\d+)-(\d+)$/); if (!m) return;
+      const no = parseInt(m[2], 10);
+      const put = (scope, label) => {
+        if (!scope || scope.querySelector(`.fig-ref[data-fig="${no}"]`)) return;
+        const leaves = [...scope.querySelectorAll('p,li')].filter(e => e.textContent.trim().length > 15);
+        const leaf = leaves.length ? leaves[leaves.length - 1] : scope;
+        const a = document.createElement('a');
+        a.className = 'fig-ref'; a.href = '#' + figEl.id; a.dataset.fig = no;
+        a.textContent = label;
+        a.addEventListener('click', ev => { ev.preventDefault();
+          figEl.scrollIntoView({behavior:'smooth', block:'center'});
+          figEl.classList.remove('fig-highlight'); void figEl.offsetWidth;
+          figEl.classList.add('fig-highlight');
+          setTimeout(() => figEl.classList.remove('fig-highlight'), 2400); });
+        const walker = document.createTreeWalker(leaf, NodeFilter.SHOW_TEXT);
+        let last = null, n; while ((n = walker.nextNode())) if (n.nodeValue.trim()) last = n;
+        if (last && /[.。]\s*$/.test(last.nodeValue)) {
+          const dot = last.nodeValue.match(/([.。])(\s*)$/);
+          last.nodeValue = last.nodeValue.slice(0, dot.index) + ' ';
+          last.parentNode.insertBefore(a, last.nextSibling);
+          a.after(document.createTextNode(dot[1]));
+        } else { leaf.appendChild(document.createTextNode(' ')); leaf.appendChild(a); }
+      };
+      const cands = [];
+      let prev = figEl.closest('.content-block').previousElementSibling;
+      while (prev) { if (prev.dataset && !['figure','heading','table'].includes(prev.dataset.type)
+          && prev.textContent.trim().length > 20) cands.push(prev); prev = prev.previousElementSibling; }
+      if (!cands.length) { let nxt = figEl.closest('.content-block').nextElementSibling;
+        while (nxt) { if (nxt.dataset && nxt.dataset.type !== 'figure' && nxt.textContent.trim().length > 20) cands.push(nxt);
+          nxt = nxt.nextElementSibling; } }
+      const hasFa = h => !!h.querySelector('.lang-fa') || (!h.querySelector('.lang-en') && /[\u0600-\u06FF]/.test(h.textContent));
+      const hasEn = h => !!h.querySelector('.lang-en') || (!h.querySelector('.lang-fa') && (h.textContent.match(/[A-Za-z]/g)||[]).length>40);
+      const fwd = []; let nxt2 = figEl.closest('.content-block').nextElementSibling;
+      while (nxt2) { if (nxt2.dataset && !['figure','heading','table'].includes(nxt2.dataset.type)
+          && nxt2.textContent.trim().length > 20) fwd.push(nxt2); nxt2 = nxt2.nextElementSibling; }
+      const faHost = cands.find(hasFa) || fwd.find(hasFa), enHost = cands.find(hasEn) || fwd.find(hasEn);
+      const pickScope = (host, cls) => {
+        const cands = [...(host.classList.contains(cls) ? [host] : []), ...host.querySelectorAll('.' + cls)];
+        if (!cands.length) return host;
+        const paraLen = e => Math.max(0, ...[...e.querySelectorAll('p,li')].map(x => x.textContent.trim().length));
+        return cands.sort((a, b) => (paraLen(b) - paraLen(a)) || (b.textContent.length - a.textContent.length))[0];
+      };
+      if (faHost) put(pickScope(faHost, 'lang-fa'), `(شکل ${faNum(no)})`);
+      if (enHost) put(pickScope(enHost, 'lang-en'), `(Figure ${no})`);
+      if (!faHost && !enHost && cands[0]) put(cands[0], `(شکل ${faNum(no)})`);
+      if (faHost && !enHost) { const faA = faHost.querySelector(`.fig-ref[data-fig="${no}"]`);
+        if (faA) { const sp=document.createElement('span'); sp.className='lang-en';
+          const a=faA.cloneNode(false); a.textContent=`(Figure ${no})`;
+          a.addEventListener('click',ev=>{ev.preventDefault();figEl.scrollIntoView({behavior:'smooth',block:'center'});});
+          sp.appendChild(document.createTextNode(' ')); sp.appendChild(a); faA.after(sp); } }
+      if (enHost && !faHost) { const enA = enHost.querySelector(`.fig-ref[data-fig="${no}"]`);
+        if (enA) { const sp=document.createElement('span'); sp.className='lang-fa';
+          const a=enA.cloneNode(false); a.textContent=`(شکل ${faNum(no)})`;
+          a.addEventListener('click',ev=>{ev.preventDefault();figEl.scrollIntoView({behavior:'smooth',block:'center'});});
+          sp.appendChild(document.createTextNode(' ')); sp.appendChild(a); enA.after(sp); } }
+    });
+    // final sweep: guarantee one FA + one EN inline ref per figure
+    blocksWrap.querySelectorAll('.content-block[data-type="figure"] .topic-figure').forEach(figEl => {
+      const no = parseInt((figEl.id||'').split('-')[2], 10); if (!no) return;
+      const refs = [...blocksWrap.querySelectorAll(`a.fig-ref[data-fig="${no}"]`)];
+      const hasFa = refs.some(a => a.textContent.includes('شکل'));
+      const hasEn = refs.some(a => a.textContent.includes('Figure'));
+      if (hasFa && hasEn) return;
+      const base = refs[0]; if (!base) return;
+      const mk = (cls, label) => { const sp=document.createElement('span'); sp.className=cls;
+        const a=document.createElement('a'); a.className='fig-ref'; a.href='#'+figEl.id; a.dataset.fig=no;
+        a.textContent=label; a.addEventListener('click',ev=>{ev.preventDefault();
+          figEl.scrollIntoView({behavior:'smooth',block:'center'});});
+        sp.appendChild(document.createTextNode(' ')); sp.appendChild(a); base.after(sp); };
+      if (!hasEn) mk('lang-en', `(Figure ${no})`);
+      if (!hasFa) mk('lang-fa', `(شکل ${faNum(no)})`);
+    });
+    // Inline figures are the only copy shown: give them the lightbox.
     blocksWrap.querySelectorAll('.topic-figure img').forEach(img => {
-      const src = img.getAttribute('src') || '';
+      const src = img.getAttribute('data-orig-src') || img.getAttribute('src') || '';
       const idx = (sp.figures || []).findIndex(f => f && f.src === src);
       if (idx < 0) return;
       img.style.cursor = 'zoom-in';
       img.addEventListener('click', () => openLightbox(chIdx, spIdx, idx));
     });
+
 
     return art;
   }
@@ -1683,6 +1842,11 @@
         '<tr>' + r.map((c, ci) => `<td data-cell="${ri + 1},${ci}">${c}</td>`).join('') + '</tr>'
       ).join('') + '</tbody>';
       inner = `<div class="atlas-table-wrap"><div class="atlas-table-scroll"><table class="atlas-table" data-cols="${cols}">${head}${body}</table></div></div>`;
+    } else if (blk.type === 'figure' && blk.fig) {
+      const f = blk.fig;
+      inner = `<figure class="topic-figure" id="fig-${chIdx + 1}-${blk.figNo}">`
+        + `<img src="${galleryText(resolveFigSrc(f.src))}" data-orig-src="${galleryText(f.src)}" alt="${galleryText(figPlain(f, 'tag'))}" loading="lazy">`
+        + `<figcaption><strong><span class="lang-fa">شکل ${faNum(blk.figNo)}: </span><span class="lang-en">Figure ${blk.figNo}: </span>${figText(f, 'tag')}</strong> ${figText(f, 'caption')}</figcaption></figure>`;
     } else if (blk.type === 'markdown') {
       inner = `<div class="markdown-content" data-editable-block="html">${blk.html || ''}</div>`;
     }
@@ -1736,6 +1900,25 @@
     return galleryText(typeof fig[base] === 'string' ? fig[base] : '');
   }
 
+  // v4: module-wide sequential figure numbering (شکل N) in strict section order
+  function figGlobalNum(chIdx, spIdx, idx) {
+    try {
+      const spreads = currentData.chapters[chIdx].spreads;
+      let n = idx + 1;
+      for (let i = 0; i < spIdx; i++) n += ((spreads[i].galleryFigures || spreads[i].figures || []).length);
+      return n;
+    } catch (e) { return idx + 1; }
+  }
+  function figCounterHTML(chIdx, spIdx, idx, total) {
+    const g = figGlobalNum(chIdx, spIdx, idx);
+    return `<span class="lang-fa">شکل ${faNum(g)}</span><span class="lang-en">Figure ${g}</span> <span dir="ltr">(${idx + 1} / ${total})</span>`;
+  }
+  function figTagHTML(chIdx, spIdx, idx, f) {
+    const g = figGlobalNum(chIdx, spIdx, idx);
+    const tag = figText(f, 'tag');
+    return `<span class="lang-fa">شکل ${faNum(g)}${tag ? ' — ' : ''}</span><span class="lang-en">Figure ${g}${tag ? ' — ' : ''}</span>` + (tag || '');
+  }
+
   function buildGalleryHTML(chIdx, spIdx, figures) {
     const f = figures[0];
     const delBtn = IS_PUBLIC ? '' : `<button type="button" class="blk-btn del editor-only-el" data-gal-del="${chIdx},${spIdx},0">حذف تصویر</button>`;
@@ -1777,7 +1960,7 @@
             </span>
           </div>
           <div class="gallery-header-tools">
-            <span class="gallery-counter" aria-live="polite"><span class="lang-fa">شکل</span><span class="lang-en">Figure</span> <span dir="ltr">1 / ${figures.length}</span></span>
+            <span class="gallery-counter" aria-live="polite">${figCounterHTML(chIdx, spIdx, 0, figures.length)}</span>
             <button type="button" class="gallery-zoom-btn" data-open-lightbox="${chIdx},${spIdx},0" title="بزرگ‌نمایی / Zoom">
               <span aria-hidden="true">🔍</span>
               <span class="lang-fa">بزرگ‌نمایی</span>
@@ -1796,7 +1979,7 @@
         <div class="gallery-footer">
           <div class="gallery-info-panel">
             <div class="gallery-fig-title-row">
-              <h4 class="gallery-fig-tag">${figText(f, 'tag') || 'تصویر آموزشی'}</h4>
+              <h4 class="gallery-fig-tag">${figTagHTML(chIdx, spIdx, 0, f)}</h4>
               
             </div>
             <div class="gallery-cap-text">${figText(f, 'caption')}${figureSourceLink(f)}</div>
@@ -1833,7 +2016,7 @@
     grid.innerHTML = `<div class="yt-library-tools"><label><span class="lang-fa">جست‌وجوی ویدیوهای این فصل</span><span class="lang-en">Search chapter videos</span><input type="search" class="yt-search" placeholder="عنوان / Topic / Channel" aria-label="Search chapter videos"></label><span class="yt-results" role="status" aria-live="polite"></span></div>` + videos.map((v) => `
       <article class="yt-card" data-yt-id="${galleryText(v.id)}">
         <div class="yt-stage" data-play-yt="${galleryText(v.id)}" role="button" tabindex="0" aria-label="پخش ویدیو: ${galleryText(v.titleEn)}">
-          <img class="yt-thumb" src="${galleryText(v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`)}" alt="${galleryText(v.titleEn)}" loading="lazy">
+          <img class="yt-thumb" src="${galleryText(v.thumb || `assets/yt/${v.id}.jpg`)}" alt="${galleryText(v.titleEn)}" loading="lazy">
           <div class="yt-overlay">
             <span class="yt-play-btn" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M8 5v14l11-7z"/></svg>
@@ -3738,11 +3921,11 @@
     if (!f) return;
     box.dataset.cur = idx;
     const counterText = `${idx + 1} / ${figs.length}`;
-    $('.gallery-counter', box).textContent = counterText;
+    $('.gallery-counter', box).innerHTML = figCounterHTML(chIdx, spIdx, idx, figs.length);
     const mobCounter = $('.gallery-mob-counter', box);
     if (mobCounter) mobCounter.textContent = counterText;
     $('.gallery-media img', box).alt = figPlain(f, 'tag');
-    $('.gallery-fig-tag', box).innerHTML = figText(f, 'tag') || 'تصویر';
+    $('.gallery-fig-tag', box).innerHTML = figTagHTML(chIdx, spIdx, idx, f);
     $('.gallery-media img', box).src = resolveFigSrc(f.src); $('.gallery-media img', box).setAttribute('data-orig-src', f.src);
     $('.gallery-media', box).dataset.openLightbox = `${chIdx},${spIdx},${idx}`;
     const zoomBtn = $('.gallery-zoom-btn', box);
