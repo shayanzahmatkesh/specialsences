@@ -1,36 +1,52 @@
+<div align="center">
+
 # Special Senses
 
-A bilingual (Persian/English) study portal for the eye and the ear across anatomy, histology, and embryology. It follows the lectures of **Dr. Somaye Fallahnezhad**, Department of Anatomical Sciences, School of Medicine, Semnan University of Medical Sciences (SEMUMS).
+Interactive bilingual (English / Persian) study portal covering the anatomy, histology, and embryology of the eye and ear, following the lectures of **Dr. Somaye Fallahnezhad** at Semnan University of Medical Sciences (SEMUMS).
 
-**Live site:** https://shayanzahmatkesh.github.io/specialsences/
+[![Live Site](https://img.shields.io/badge/Live%20Site-GitHub%20Pages-2563eb?style=for-the-badge)](https://shayanzahmatkesh.github.io/specialsences/)
+[![Releases](https://img.shields.io/badge/Offline-Releases-0f766e?style=for-the-badge)](https://github.com/shayanzahmatkesh/specialsences/releases)
+[![Modules](https://img.shields.io/badge/Modules-8-475569?style=for-the-badge)](#-modules)
+[![Questions](https://img.shields.io/badge/MCQs-313-7c3aed?style=for-the-badge)](#-overview)
 
-**Offline copy:** [GitHub Releases](https://github.com/shayanzahmatkesh/specialsences/releases) — or download the repository as a ZIP from GitHub (Code → Download ZIP), unzip it, and open `index.html` — or serve the folder locally (below). Flashcards, games, and the PDFs work without a connection; YouTube videos need one.
+</div>
 
-## What's inside
+---
 
-1. Chapter 1: Anatomy of the Eye I — Eyeball, Coats and Contents
-2. Chapter 2: Anatomy of the Eye II — Orbit, Eyelids, Conjunctiva, Lacrimal Apparatus and Extraocular Muscles
-3. Chapter 3: Vessels and Nerves of the Eye, Ciliary Ganglion and Visual Pathway
-4. Chapter 4: Histology of the Eye
-5. Chapter 5: Anatomy of the Ear 1 — External and Middle Ear
-6. Chapter 6: Anatomy of the Ear 2 — Inner Ear and Auditory/Vestibular Pathways
-7. Chapter 7: Histology of the Ear
-8. Chapter 8: Embryology of the Eye and Ear
+## Overview
 
-Across the 8 modules: **90 sections, 331 captioned figures, and 313 questions** with descriptive answer keys, an exam-eve summary at the end of every module, 16 curated YouTube videos, spaced-repetition flashcards (SM-2) built from every question and summary, a small games room, and an interactive mindmap.
+| Metric | Count |
+| --- | --- |
+| Modules | **8** |
+| Sections | **90** |
+| Figures | **331** (captioned) |
+| Questions | **313** MCQs with descriptive answer keys |
+| Videos | **16** curated YouTube lectures |
+| Extras | SM-2 flashcards, interactive mindmap, offline games room |
 
-## Print editions
+## Modules
 
-In `exports/`:
+1. Anatomy of the Eye I — Eyeball, Coats & Contents
+2. Anatomy of the Eye II — Orbit, Eyelids, Conjunctiva, Lacrimal Apparatus & Extraocular Muscles
+3. Vessels & Nerves of the Eye, Ciliary Ganglion & Visual Pathway
+4. Histology of the Eye
+5. Anatomy of the Ear I — External & Middle Ear
+6. Anatomy of the Ear II — Inner Ear & Auditory / Vestibular Pathways
+7. Histology of the Ear
+8. Embryology of the Eye & Ear
 
-- `special_senses_complete_guide_fa.pdf` — the full Persian guide with questions and answer keys
+## Print Editions
+
+Typeset A4 PDFs in [`exports/`](exports/) with clickable contents and bookmarks:
+
+- `special_senses_complete_guide_fa.pdf` — full guide with questions and answer keys
 - `special_senses_handout_fa.pdf` — lessons and summaries only
 - `special_senses_questions_fa.pdf` — question bank with answer keys
-- `special_senses-ch01.pdf` … `special_senses-ch08.pdf` — one PDF per module, with its questions
+- `special_senses-ch01.pdf` … `special_senses-ch08.pdf` — per-module PDFs
 
-The PDFs are typeset with the SEMUMS design studio: A4, clickable table of contents and bookmarks, studio cover, session covers, header, and footer.
+## Quick Start
 
-## Running it locally
+Static HTML, CSS, and JavaScript — no build step required.
 
 ```bash
 git clone https://github.com/shayanzahmatkesh/specialsences.git
@@ -38,12 +54,10 @@ cd specialsences
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`. It is plain HTML, CSS, and JavaScript — no build step.
-
 ## Credits
 
-- **Instructor:** Dr. Somaye Fallahnezhad
-- **Authors:** Shayan Zahmatkesh
-- **Course notes channel:** [@semums_med59jozve](https://t.me/semums_med59jozve)
+- **Instructor:** Dr. Somaye Fallahnezhad — Department of Anatomical Sciences, SEMUMS
+- **Author:** Shayan Zahmatkesh
+- **Channel:** [@semums_med59jozve](https://t.me/semums_med59jozve)
 
-For educational use. Please credit the authors and instructor if you reuse any part of it.
+*For educational use. Please credit the author and instructor when reusing material.*
